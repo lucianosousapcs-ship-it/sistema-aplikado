@@ -3017,5 +3017,554 @@ console.log('🚀 Aplikado inicializado! (Roteamento via banco de dados)');
 console.log('💡 Dica: para abrir o painel admin, feche o popup de imagem primeiro (X ou clique fora).');
 })();
 </script>
+    <!-- ═══════════════════════════════════════════════════════════════════════
+     APLIKADO · POP-UP NATAL 2026 — VERSÃO CORRIGIDA
+     - TEST_FORCE: true (abre SEMPRE, para testar)
+     - Estilos inline puros (não depende de CSS externo)
+     - Força foco da janela (window.focus())
+     - Período real: 01/12/2026 a 31/12/2026
+     - API: window.ApliKadoHoliday.force() / .open() / .close() / .reset()
+     ═══════════════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+  console.log('%c[AK] Script carregado', 'background:#ffd000;color:#000;font-weight:bold;padding:2px 6px;');
+
+  // ============ CONFIG ============
+  var AK = {
+    start: new Date('2026-12-01T00:00:00'),
+    end:   new Date('2026-12-31T23:59:59'),
+    key:   'aplikado_holiday_2026_seen',
+    oncePerDay: true,
+    delay: 500,
+    TEST_FORCE: true   // ← TRUE = abre SEMPRE (para testar). Mude para false em produção.
+  };
+
+  // ============ HELPERS ============
+  function isMobile() {
+    return window.innerWidth <= 768 ||
+      /Android|iPhone|iPad|iPod|BlackBerry|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent);
+  }
+  function inPeriod() {
+    var now = new Date();
+    return now >= AK.start && now <= AK.end;
+  }
+  function wasSeen() {
+    try {
+      var raw = localStorage.getItem(AK.key);
+      if (!raw) return false;
+      if (!AK.oncePerDay) return true;
+      return new Date(raw).toDateString() === new Date().toDateString();
+    } catch (e) { return false; }
+  }
+  function markSeen() {
+    try { localStorage.setItem(AK.key, new Date().toISOString()); } catch (e) {}
+  }
+
+  // ============ CSS ============
+  function injectCSS() {
+    if (document.getElementById('akHolidayCSS')) return;
+    var css = document.createElement('style');
+    css.id = 'akHolidayCSS';
+    css.textContent = `
+#akHolidayOverlay {
+  position: fixed !important;
+  top: 0 !important; left: 0 !important;
+  right: 0 !important; bottom: 0 !important;
+  width: 100vw !important; height: 100vh !important;
+  z-index: 2147483647 !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  background: rgba(0, 0, 0, 0.96) !important;
+  overflow: hidden !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  font-family: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+#akHolidayOverlay.ak-show { display: flex !important; }
+
+.ak-holiday-window {
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  max-width: 680px !important;
+  background: #141414 !important;
+  border: 2px solid #ffd000 !important;
+  border-radius: 28px !important;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.9), 0 0 80px rgba(255,208,0,0.15) !important;
+  overflow: hidden !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+}
+
+.ak-holiday-titlebar {
+  height: 48px !important;
+  background: #1c1c1c !important;
+  border-bottom: 1px solid #2a2a2a !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 18px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.78rem !important;
+  color: #9ca3af !important;
+}
+.ak-holiday-titlebar .ak-app { display: flex !important; align-items: center !important; gap: 10px !important; }
+.ak-holiday-titlebar .ak-dot {
+  width: 10px !important; height: 10px !important;
+  border-radius: 50% !important; background: #ffd000 !important;
+  box-shadow: 0 0 12px #ffd000 !important;
+}
+.ak-holiday-titlebar .ak-app strong { color: #e5e7eb !important; font-weight: 600 !important; }
+.ak-holiday-titlebar .ak-winctl { display: flex !important; gap: 6px !important; }
+.ak-holiday-titlebar .ak-winctl button {
+  width: 30px !important; height: 30px !important;
+  border: none !important; background: transparent !important;
+  color: #9ca3af !important; border-radius: 6px !important;
+  cursor: pointer !important; font-size: 0.8rem !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  padding: 0 !important;
+}
+.ak-holiday-titlebar .ak-winctl button:hover { background: rgba(255,255,255,0.08) !important; color: #fff !important; }
+.ak-holiday-titlebar .ak-winctl button.ak-close:hover { background: #ef4444 !important; color: #fff !important; }
+
+.ak-holiday-body {
+  padding: 44px 40px 34px !important;
+  text-align: center !important;
+  position: relative !important;
+}
+
+.ak-holiday-badge {
+  display: inline-flex !important; align-items: center !important; gap: 8px !important;
+  padding: 7px 16px !important;
+  border-radius: 999px !important;
+  background: rgba(255,208,0,0.08) !important;
+  border: 1px solid rgba(255,208,0,0.35) !important;
+  color: #ffd000 !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.65rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  margin-bottom: 24px !important;
+}
+.ak-holiday-badge .ak-pulse {
+  width: 8px !important; height: 8px !important;
+  border-radius: 50% !important; background: #ffd000 !important;
+  box-shadow: 0 0 10px #ffd000 !important;
+}
+
+.ak-holiday-icon {
+  font-size: 4rem !important;
+  margin-bottom: 16px !important;
+  display: inline-block !important;
+  line-height: 1 !important;
+}
+
+.ak-holiday-title {
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 2.4rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.1 !important;
+  color: #fff !important;
+  margin: 0 0 14px 0 !important;
+}
+.ak-holiday-title .ak-gold { color: #ffd000 !important; }
+
+.ak-holiday-text {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.98rem !important;
+  line-height: 1.65 !important;
+  color: #9ca3af !important;
+  max-width: 500px !important;
+  margin: 0 auto 22px !important;
+}
+.ak-holiday-text strong { color: #e5e7eb !important; font-weight: 600 !important; }
+
+.ak-countdown {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  margin-bottom: 24px !important;
+  padding: 14px 20px !important;
+  background: rgba(255,208,0,0.06) !important;
+  border: 1px solid rgba(255,208,0,0.22) !important;
+  border-radius: 14px !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.ak-countdown-label {
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  color: #9ca3af !important;
+}
+.ak-countdown-value {
+  font-family: 'Consolas', 'Courier New', monospace !important;
+  font-size: 1.4rem !important;
+  font-weight: 700 !important;
+  color: #ffd000 !important;
+  letter-spacing: 0.05em !important;
+}
+.ak-countdown-value .ak-unit {
+  font-size: 0.7rem !important;
+  color: #9ca3af !important;
+  font-weight: 500 !important;
+  margin-left: 3px !important;
+}
+
+.ak-holiday-sign {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin-bottom: 26px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.78rem !important;
+  color: #9ca3af !important;
+}
+.ak-holiday-sign .ak-sep {
+  width: 1px !important; height: 14px !important;
+  background: rgba(255,255,255,0.18) !important;
+}
+
+.ak-holiday-cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 15px 36px !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: #ffd000 !important;
+  color: #000 !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.92rem !important;
+  cursor: pointer !important;
+  box-shadow: 0 10px 30px -8px rgba(255,208,0,0.5) !important;
+}
+.ak-holiday-cta:hover {
+  background: #e6b800 !important;
+  transform: translateY(-2px) !important;
+}
+
+.ak-holiday-status {
+  height: 34px !important;
+  background: #0a0a0a !important;
+  border-top: 1px solid #222 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 18px !important;
+  font-family: 'Consolas', 'Courier New', monospace !important;
+  font-size: 0.68rem !important;
+  color: #9ca3af !important;
+}
+.ak-holiday-status .ak-ok { color: #10b981 !important; }
+.ak-holiday-status .ak-sep { opacity: 0.4 !important; margin: 0 8px !important; }
+
+.ak-snow {
+  position: absolute !important;
+  top: -12px !important;
+  color: #fff !important;
+  pointer-events: none !important;
+  animation: akFall linear infinite !important;
+  z-index: 1 !important;
+}
+@keyframes akFall { to { transform: translateY(105vh) rotate(360deg); } }
+
+.ak-confetti {
+  position: absolute !important;
+  top: -10px !important;
+  width: 8px !important;
+  height: 14px !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+  animation: akConfettiFall linear forwards !important;
+}
+@keyframes akConfettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+@media (max-width: 560px) {
+  #akHolidayOverlay { padding: 16px !important; }
+  .ak-holiday-body { padding: 32px 22px 26px !important; }
+  .ak-holiday-title { font-size: 1.5rem !important; }
+  .ak-holiday-text { font-size: 0.88rem !important; }
+  .ak-holiday-cta { width: 100% !important; justify-content: center !important; }
+  .ak-countdown { flex-direction: column !important; gap: 4px !important; }
+  .ak-countdown-value { font-size: 1.2rem !important; }
+}
+`;
+    document.head.appendChild(css);
+    console.log('[AK] ✓ CSS injetado');
+  }
+
+  // ============ HTML ============
+  function injectHTML() {
+    if (document.getElementById('akHolidayOverlay')) return;
+    var div = document.createElement('div');
+    div.id = 'akHolidayOverlay';
+    div.setAttribute('role', 'dialog');
+    div.setAttribute('aria-modal', 'true');
+    div.innerHTML =
+      '<div class="ak-holiday-window" role="document">' +
+        '<div class="ak-holiday-titlebar">' +
+          '<div class="ak-app">' +
+            '<span class="ak-dot"></span>' +
+            '<strong>aplikado</strong>.boas-festas' +
+          '</div>' +
+          '<div class="ak-winctl">' +
+            '<button type="button" title="Minimizar">—</button>' +
+            '<button type="button" title="Maximizar">▢</button>' +
+            '<button type="button" class="ak-close" id="akHolidayClose" title="Fechar">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ak-holiday-body">' +
+          '<div class="ak-holiday-badge">' +
+            '<span class="ak-pulse"></span>' +
+            'Aviso do Sistema · 2026' +
+          '</div>' +
+          '<div class="ak-holiday-icon">🎄</div>' +
+          '<h2 class="ak-holiday-title">' +
+            'Feliz Natal e <span class="ak-gold">Próspero Ano Novo</span>' +
+          '</h2>' +
+          '<p class="ak-holiday-text">' +
+            'Que esta temporada traga <strong>paz, saúde e renovação</strong> para você e sua família. ' +
+            'Em 2027, seguimos juntos construindo <strong>soluções inteligentes</strong> para o seu negócio.' +
+          '</p>' +
+          '<div class="ak-countdown">' +
+            '<span class="ak-countdown-label">Faltam para 2027</span>' +
+            '<span class="ak-countdown-value" id="akCountdown">—</span>' +
+          '</div>' +
+          '<div class="ak-holiday-sign">' +
+            '<span>Equipe ApliKado</span>' +
+            '<span class="ak-sep"></span>' +
+            '<span>Dezembro · 2026</span>' +
+          '</div>' +
+          '<button type="button" class="ak-holiday-cta" id="akHolidayOk">' +
+            'Continuar para o sistema' +
+          '</button>' +
+        '</div>' +
+        '<div class="ak-holiday-status">' +
+          '<span>status: <span class="ak-ok">● online</span></span>' +
+          '<span>v2026.12 <span class="ak-sep">|</span> ApliKado</span>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(div);
+    console.log('[AK] ✓ HTML injetado');
+  }
+
+  // ============ EFEITOS ============
+  function createSnow(ov) {
+    var chars = ['❄', '❅', '❆', '✻'];
+    for (var i = 0; i < 35; i++) {
+      var s = document.createElement('span');
+      s.className = 'ak-snow';
+      s.textContent = chars[Math.floor(Math.random() * chars.length)];
+      s.style.cssText = 'left:' + (Math.random() * 100) + 'vw;'
+        + 'font-size:' + (8 + Math.random() * 16) + 'px;'
+        + 'animation-duration:' + (7 + Math.random() * 12) + 's;'
+        + 'animation-delay:' + (Math.random() * 10) + 's;'
+        + 'opacity:' + (0.15 + Math.random() * 0.4).toFixed(2) + ';';
+      ov.appendChild(s);
+    }
+  }
+  function createConfetti(ov) {
+    var colors = ['#ffd000', '#ffe97a', '#f5a623', '#10b981', '#ef4444', '#ffffff'];
+    for (var i = 0; i < 70; i++) {
+      var c = document.createElement('span');
+      c.className = 'ak-confetti';
+      c.style.cssText = 'left:' + (Math.random() * 100) + 'vw;'
+        + 'background:' + colors[Math.floor(Math.random() * colors.length)] + ';'
+        + 'animation-duration:' + (3 + Math.random() * 4) + 's;'
+        + 'animation-delay:' + (Math.random() * 2) + 's;'
+        + 'width:' + (5 + Math.random() * 6) + 'px;'
+        + 'height:' + (10 + Math.random() * 8) + 'px;'
+        + 'border-radius:' + (Math.random() > 0.5 ? '50%' : '2px') + ';'
+        + 'opacity:' + (0.6 + Math.random() * 0.4).toFixed(2) + ';';
+      ov.appendChild(c);
+    }
+  }
+
+  // ============ CONTAGEM ============
+  var cdTimer = null;
+  function startCountdown() {
+    var el = document.getElementById('akCountdown');
+    if (!el) return;
+    var target = new Date('2027-01-01T00:00:00');
+    function tick() {
+      var diff = Math.max(0, target - new Date());
+      var d = Math.floor(diff / 86400000); diff -= d * 86400000;
+      var h = Math.floor(diff / 3600000);  diff -= h * 3600000;
+      var m = Math.floor(diff / 60000);    diff -= m * 60000;
+      var s = Math.floor(diff / 1000);
+      el.innerHTML =
+        String(d).padStart(2,'0') + '<span class="ak-unit">d</span> ' +
+        String(h).padStart(2,'0') + '<span class="ak-unit">h</span> ' +
+        String(m).padStart(2,'0') + '<span class="ak-unit">m</span> ' +
+        String(s).padStart(2,'0') + '<span class="ak-unit">s</span>';
+    }
+    tick();
+    cdTimer = setInterval(tick, 1000);
+  }
+
+  // ============ ABRIR ============
+  function openHoliday() {
+    console.log('[AK] >> openHoliday()');
+    injectCSS();
+    injectHTML();
+
+    var ov = document.getElementById('akHolidayOverlay');
+    if (!ov) { console.error('[AK] ✗ Overlay não existe!'); return; }
+
+    // Move para o final do body
+    if (ov.parentElement !== document.body) {
+      document.body.appendChild(ov);
+    }
+
+    // Força visibilidade via inline
+    ov.style.cssText = 'position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(0,0,0,0.96)!important;visibility:visible!important;opacity:1!important;margin:0!important;box-sizing:border-box!important;';
+
+    // Remove transforms dos ancestrais
+    document.documentElement.style.setProperty('transform', 'none', 'important');
+    document.documentElement.style.setProperty('filter', 'none', 'important');
+    document.documentElement.style.setProperty('perspective', 'none', 'important');
+    document.documentElement.style.setProperty('contain', 'none', 'important');
+    document.body.style.setProperty('transform', 'none', 'important');
+    document.body.style.setProperty('filter', 'none', 'important');
+    document.body.style.setProperty('perspective', 'none', 'important');
+    document.body.style.setProperty('contain', 'none', 'important');
+
+    // Scroll para o topo
+    window.scrollTo(0, 0);
+
+    // Trava scroll
+    document.documentElement.style.setProperty('overflow', 'hidden', 'important');
+    document.body.style.setProperty('overflow', 'hidden', 'important');
+
+    // Efeitos
+    createSnow(ov);
+    createConfetti(ov);
+    startCountdown();
+
+    // Botão CTA
+    var cta = document.getElementById('akHolidayOk');
+    if (cta && !cta._akBound) {
+      cta._akBound = true;
+      cta.addEventListener('click', function () { createConfetti(ov); });
+    }
+
+    // Foco no CTA
+    setTimeout(function () { var b = document.getElementById('akHolidayOk'); if (b) b.focus(); }, 250);
+
+    // 🔧 FORÇA FOCO DA JANELA (resolve document.hasFocus() === false)
+    try { window.focus(); } catch (e) {}
+    setTimeout(function () { try { window.focus(); } catch (e) {} }, 100);
+    setTimeout(function () { try { window.focus(); } catch (e) {} }, 300);
+
+    // ESC
+    var esc = function (e) { if (e.key === 'Escape') { e.preventDefault(); closeHoliday(); } };
+    document.addEventListener('keydown', esc);
+    ov._esc = esc;
+
+    // MutationObserver
+    if (ov._observer) ov._observer.disconnect();
+    ov._observer = new MutationObserver(function () {
+      if (ov.style.display === 'none' || ov.style.visibility === 'hidden' || ov.style.opacity === '0') {
+        console.warn('[AK] ⚠ Tentativa de esconder detectada. Restaurando...');
+        ov.style.setProperty('display', 'flex', 'important');
+        ov.style.setProperty('visibility', 'visible', 'important');
+        ov.style.setProperty('opacity', '1', 'important');
+      }
+    });
+    ov._observer.observe(ov, { attributes: true, attributeFilter: ['style', 'class'] });
+
+    console.log('[AK] ✓ Overlay aberto');
+  }
+
+  // ============ FECHAR ============
+  function closeHoliday() {
+    console.log('[AK] << closeHoliday()');
+    var ov = document.getElementById('akHolidayOverlay');
+    if (!ov) return;
+    markSeen();
+    if (ov._observer) { ov._observer.disconnect(); ov._observer = null; }
+    ov.style.setProperty('display', 'none', 'important');
+    document.documentElement.style.removeProperty('overflow');
+    document.body.style.removeProperty('overflow');
+    ov.querySelectorAll('.ak-snow,.ak-confetti').forEach(function (n) { n.remove(); });
+    if (ov._esc) { document.removeEventListener('keydown', ov._esc); ov._esc = null; }
+    if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+  }
+
+  // ============ INIT ============
+  function initHoliday() {
+    console.log('[AK] === initHoliday() ===');
+    console.log('[AK] Data atual:', new Date().toString());
+    console.log('[AK] Período:', AK.start.toString(), '→', AK.end.toString());
+    console.log('[AK] inPeriod:', inPeriod());
+    console.log('[AK] wasSeen:', wasSeen());
+    console.log('[AK] isMobile:', isMobile());
+    console.log('[AK] TEST_FORCE:', AK.TEST_FORCE);
+
+    if (AK.TEST_FORCE) {
+      console.log('[AK] ⚙️ TEST_FORCE=true → abrindo agora');
+      openHoliday();
+      return;
+    }
+    if (!inPeriod()) { console.log('[AK] ✗ Fora do período natalino'); return; }
+    if (wasSeen())   { console.log('[AK] ✗ Já visto hoje'); return; }
+    if (isMobile())  { console.log('[AK] ✗ Mobile — suprimido'); return; }
+    console.log('[AK] ✓ Abrindo em', AK.delay, 'ms...');
+    setTimeout(openHoliday, AK.delay);
+  }
+
+  // ============ BOOT ============
+  function boot() {
+    console.log('[AK] === BOOT ===');
+    injectCSS();
+    injectHTML();
+
+    var cb = document.getElementById('akHolidayClose');
+    var ok = document.getElementById('akHolidayOk');
+    if (cb && !cb._akBound) { cb._akBound = true; cb.addEventListener('click', closeHoliday); }
+    if (ok && !ok._akBound) { ok._akBound = true; ok.addEventListener('click', closeHoliday); }
+
+    var ov = document.getElementById('akHolidayOverlay');
+    if (ov && !ov._akBound) {
+      ov._akBound = true;
+      ov.addEventListener('click', function (e) { if (e.target === ov) closeHoliday(); });
+    }
+
+    initHoliday();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  // ============ API GLOBAL ============
+  window.ApliKadoHoliday = {
+    open: openHoliday,
+    close: closeHoliday,
+    reset: function () { try { localStorage.removeItem(AK.key); } catch (e) {} console.log('[AK] Flag resetada'); },
+    force: function () { AK.TEST_FORCE = true; openHoliday(); },
+    config: AK
+  };
+
+  console.log('%c[AK] Pronto! Digite window.ApliKadoHoliday.force() para abrir AGORA', 'color:#10b981;font-weight:bold;');
+})();
+</script>
 </body>
 </html>
