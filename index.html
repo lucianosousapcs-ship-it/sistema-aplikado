@@ -3017,30 +3017,23 @@ console.log('🚀 Aplikado inicializado! (Roteamento via banco de dados)');
 console.log('💡 Dica: para abrir o painel admin, feche o popup de imagem primeiro (X ou clique fora).');
 })();
 </script>
-    <!-- ═══════════════════════════════════════════════════════════════════════
-     APLIKADO · POP-UP NATAL 2026 — VERSÃO CORRIGIDA
-     - TEST_FORCE: true (abre SEMPRE, para testar)
-     - Estilos inline puros (não depende de CSS externo)
-     - Força foco da janela (window.focus())
-     - Período real: 01/12/2026 a 31/12/2026
-     - API: window.ApliKadoHoliday.force() / .open() / .close() / .reset()
+<!-- ═══════════════════════════════════════════════════════════════════════
+     APLIKADO · POP-UP NATAL 2026 — COMPACTO, VERMELHO, SEM TITLEBAR
      ═══════════════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
   'use strict';
-  console.log('%c[AK] Script carregado', 'background:#ffd000;color:#000;font-weight:bold;padding:2px 6px;');
+  console.log('%c[AK] Script carregado', 'background:#8b0000;color:#fff;font-weight:bold;padding:2px 6px;');
 
-  // ============ CONFIG ============
   var AK = {
     start: new Date('2026-12-01T00:00:00'),
     end:   new Date('2026-12-31T23:59:59'),
     key:   'aplikado_holiday_2026_seen',
     oncePerDay: true,
-    delay: 500,
-    TEST_FORCE: true   // ← TRUE = abre SEMPRE (para testar). Mude para false em produção.
+    delay: 400,
+    TEST_FORCE: true
   };
 
-  // ============ HELPERS ============
   function isMobile() {
     return window.innerWidth <= 768 ||
       /Android|iPhone|iPad|iPod|BlackBerry|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent);
@@ -3061,254 +3054,106 @@ console.log('💡 Dica: para abrir o painel admin, feche o popup de imagem prime
     try { localStorage.setItem(AK.key, new Date().toISOString()); } catch (e) {}
   }
 
-  // ============ CSS ============
+  /* ===== SVG ÁRVORE COMPACTA ===== */
+  function getTreeSVG() {
+    return '<svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">'
+      + '<defs>'
+      + '<linearGradient id="tb" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3a9e6a"/><stop offset="50%" stop-color="#1a5c3a"/><stop offset="100%" stop-color="#0a2e17"/></linearGradient>'
+      + '<filter id="tf" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.6"/></filter>'
+      + '</defs>'
+      + '<ellipse cx="60" cy="155" rx="40" ry="4" fill="#000" opacity="0.5"/>'
+      + '<g filter="url(#tf)">'
+      + '<path d="M60 10 L92 55 L82 55 L100 85 L90 85 L108 120 L12 120 L30 85 L20 85 L38 55 L28 55 Z" fill="url(#tb)" stroke="#0a2e17" stroke-width="1"/>'
+      + '<rect x="52" y="120" width="16" height="30" rx="1" fill="#4a2c17"/>'
+      + '</g>'
+      + '<polygon points="60,6 63,14 71,14 65,18 67,26 60,21 53,26 55,18 49,14 57,14" fill="#ffd700"/>'
+      + '<g>'
+      + '<circle cx="50" cy="45" r="2.2" fill="#ffd700"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite" begin="0s"/></circle>'
+      + '<circle cx="70" cy="45" r="2.2" fill="#ef4444"><animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite" begin="0.3s"/></circle>'
+      + '<circle cx="60" cy="62" r="2.2" fill="#4ade80"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite" begin="0.6s"/></circle>'
+      + '<circle cx="45" cy="78" r="2.5" fill="#ffd700"><animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite" begin="0.2s"/></circle>'
+      + '<circle cx="75" cy="78" r="2.5" fill="#ef4444"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite" begin="0.5s"/></circle>'
+      + '<circle cx="60" cy="92" r="2.5" fill="#4ade80"><animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite" begin="0.8s"/></circle>'
+      + '<circle cx="38" cy="105" r="2.5" fill="#ffd700"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite" begin="0.4s"/></circle>'
+      + '<circle cx="82" cy="105" r="2.5" fill="#ef4444"><animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite" begin="0.7s"/></circle>'
+      + '</g>'
+      + '</svg>';
+  }
+
+  /* ===== SVG PRESENTE ===== */
+  function getGiftSVG(color, accent, id) {
+    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">'
+      + '<defs>'
+      + '<linearGradient id="gb' + id + '" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="' + color + '"/><stop offset="100%" stop-color="' + accent + '"/></linearGradient>'
+      + '<linearGradient id="gr' + id + '" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#c9a227"/><stop offset="50%" stop-color="#ffd700"/><stop offset="100%" stop-color="#c9a227"/></linearGradient>'
+      + '<filter id="gs' + id + '" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.5"/></filter>'
+      + '</defs>'
+      + '<g filter="url(#gs' + id + ')">'
+      + '<rect x="15" y="35" width="70" height="50" rx="3" fill="url(#gb' + id + ')" stroke="' + accent + '" stroke-width="1"/>'
+      + '<rect x="15" y="35" width="70" height="14" rx="3" fill="' + accent + '" opacity="0.5"/>'
+      + '<rect x="45" y="35" width="10" height="50" fill="url(#gr' + id + ')"/>'
+      + '<rect x="15" y="45" width="70" height="8" fill="url(#gr' + id + ')"/>'
+      + '<g transform="translate(50, 30)"><ellipse cx="-9" cy="-3" rx="9" ry="5" fill="#c9a227" transform="rotate(-20)"/><ellipse cx="9" cy="-3" rx="9" ry="5" fill="#c9a227" transform="rotate(20)"/><circle cx="0" cy="-3" r="3.5" fill="#ffd700"/></g>'
+      + '</g>'
+      + '</svg>';
+  }
+
+  /* ===== CSS ===== */
   function injectCSS() {
     if (document.getElementById('akHolidayCSS')) return;
     var css = document.createElement('style');
     css.id = 'akHolidayCSS';
-    css.textContent = `
-#akHolidayOverlay {
-  position: fixed !important;
-  top: 0 !important; left: 0 !important;
-  right: 0 !important; bottom: 0 !important;
-  width: 100vw !important; height: 100vh !important;
-  z-index: 2147483647 !important;
-  display: none;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 24px !important;
-  background: rgba(0, 0, 0, 0.96) !important;
-  overflow: hidden !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  margin: 0 !important;
-  box-sizing: border-box !important;
-  font-family: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif !important;
-}
-#akHolidayOverlay.ak-show { display: flex !important; }
-
-.ak-holiday-window {
-  position: relative !important;
-  z-index: 2 !important;
-  width: 100% !important;
-  max-width: 680px !important;
-  background: #141414 !important;
-  border: 2px solid #ffd000 !important;
-  border-radius: 28px !important;
-  box-shadow: 0 40px 100px rgba(0,0,0,0.9), 0 0 80px rgba(255,208,0,0.15) !important;
-  overflow: hidden !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  margin: 0 !important;
-}
-
-.ak-holiday-titlebar {
-  height: 48px !important;
-  background: #1c1c1c !important;
-  border-bottom: 1px solid #2a2a2a !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 0 18px !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 0.78rem !important;
-  color: #9ca3af !important;
-}
-.ak-holiday-titlebar .ak-app { display: flex !important; align-items: center !important; gap: 10px !important; }
-.ak-holiday-titlebar .ak-dot {
-  width: 10px !important; height: 10px !important;
-  border-radius: 50% !important; background: #ffd000 !important;
-  box-shadow: 0 0 12px #ffd000 !important;
-}
-.ak-holiday-titlebar .ak-app strong { color: #e5e7eb !important; font-weight: 600 !important; }
-.ak-holiday-titlebar .ak-winctl { display: flex !important; gap: 6px !important; }
-.ak-holiday-titlebar .ak-winctl button {
-  width: 30px !important; height: 30px !important;
-  border: none !important; background: transparent !important;
-  color: #9ca3af !important; border-radius: 6px !important;
-  cursor: pointer !important; font-size: 0.8rem !important;
-  display: flex !important; align-items: center !important; justify-content: center !important;
-  padding: 0 !important;
-}
-.ak-holiday-titlebar .ak-winctl button:hover { background: rgba(255,255,255,0.08) !important; color: #fff !important; }
-.ak-holiday-titlebar .ak-winctl button.ak-close:hover { background: #ef4444 !important; color: #fff !important; }
-
-.ak-holiday-body {
-  padding: 44px 40px 34px !important;
-  text-align: center !important;
-  position: relative !important;
-}
-
-.ak-holiday-badge {
-  display: inline-flex !important; align-items: center !important; gap: 8px !important;
-  padding: 7px 16px !important;
-  border-radius: 999px !important;
-  background: rgba(255,208,0,0.08) !important;
-  border: 1px solid rgba(255,208,0,0.35) !important;
-  color: #ffd000 !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 0.65rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.2em !important;
-  text-transform: uppercase !important;
-  margin-bottom: 24px !important;
-}
-.ak-holiday-badge .ak-pulse {
-  width: 8px !important; height: 8px !important;
-  border-radius: 50% !important; background: #ffd000 !important;
-  box-shadow: 0 0 10px #ffd000 !important;
-}
-
-.ak-holiday-icon {
-  font-size: 4rem !important;
-  margin-bottom: 16px !important;
-  display: inline-block !important;
-  line-height: 1 !important;
-}
-
-.ak-holiday-title {
-  font-family: 'Poppins', sans-serif !important;
-  font-size: 2.4rem !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.03em !important;
-  line-height: 1.1 !important;
-  color: #fff !important;
-  margin: 0 0 14px 0 !important;
-}
-.ak-holiday-title .ak-gold { color: #ffd000 !important; }
-
-.ak-holiday-text {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 0.98rem !important;
-  line-height: 1.65 !important;
-  color: #9ca3af !important;
-  max-width: 500px !important;
-  margin: 0 auto 22px !important;
-}
-.ak-holiday-text strong { color: #e5e7eb !important; font-weight: 600 !important; }
-
-.ak-countdown {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
-  margin-bottom: 24px !important;
-  padding: 14px 20px !important;
-  background: rgba(255,208,0,0.06) !important;
-  border: 1px solid rgba(255,208,0,0.22) !important;
-  border-radius: 14px !important;
-  font-family: 'Inter', sans-serif !important;
-}
-.ak-countdown-label {
-  font-size: 0.7rem !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.15em !important;
-  text-transform: uppercase !important;
-  color: #9ca3af !important;
-}
-.ak-countdown-value {
-  font-family: 'Consolas', 'Courier New', monospace !important;
-  font-size: 1.4rem !important;
-  font-weight: 700 !important;
-  color: #ffd000 !important;
-  letter-spacing: 0.05em !important;
-}
-.ak-countdown-value .ak-unit {
-  font-size: 0.7rem !important;
-  color: #9ca3af !important;
-  font-weight: 500 !important;
-  margin-left: 3px !important;
-}
-
-.ak-holiday-sign {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 12px !important;
-  margin-bottom: 26px !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 0.78rem !important;
-  color: #9ca3af !important;
-}
-.ak-holiday-sign .ak-sep {
-  width: 1px !important; height: 14px !important;
-  background: rgba(255,255,255,0.18) !important;
-}
-
-.ak-holiday-cta {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  padding: 15px 36px !important;
-  border: none !important;
-  border-radius: 999px !important;
-  background: #ffd000 !important;
-  color: #000 !important;
-  font-family: 'Poppins', sans-serif !important;
-  font-weight: 700 !important;
-  font-size: 0.92rem !important;
-  cursor: pointer !important;
-  box-shadow: 0 10px 30px -8px rgba(255,208,0,0.5) !important;
-}
-.ak-holiday-cta:hover {
-  background: #e6b800 !important;
-  transform: translateY(-2px) !important;
-}
-
-.ak-holiday-status {
-  height: 34px !important;
-  background: #0a0a0a !important;
-  border-top: 1px solid #222 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 0 18px !important;
-  font-family: 'Consolas', 'Courier New', monospace !important;
-  font-size: 0.68rem !important;
-  color: #9ca3af !important;
-}
-.ak-holiday-status .ak-ok { color: #10b981 !important; }
-.ak-holiday-status .ak-sep { opacity: 0.4 !important; margin: 0 8px !important; }
-
-.ak-snow {
-  position: absolute !important;
-  top: -12px !important;
-  color: #fff !important;
-  pointer-events: none !important;
-  animation: akFall linear infinite !important;
-  z-index: 1 !important;
-}
-@keyframes akFall { to { transform: translateY(105vh) rotate(360deg); } }
-
-.ak-confetti {
-  position: absolute !important;
-  top: -10px !important;
-  width: 8px !important;
-  height: 14px !important;
-  pointer-events: none !important;
-  z-index: 3 !important;
-  animation: akConfettiFall linear forwards !important;
-}
-@keyframes akConfettiFall {
-  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
-}
-
-@media (max-width: 560px) {
-  #akHolidayOverlay { padding: 16px !important; }
-  .ak-holiday-body { padding: 32px 22px 26px !important; }
-  .ak-holiday-title { font-size: 1.5rem !important; }
-  .ak-holiday-text { font-size: 0.88rem !important; }
-  .ak-holiday-cta { width: 100% !important; justify-content: center !important; }
-  .ak-countdown { flex-direction: column !important; gap: 4px !important; }
-  .ak-countdown-value { font-size: 1.2rem !important; }
-}
-`;
+    css.textContent =
+      '#akHolidayOverlay{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;z-index:2147483647!important;display:none;align-items:center!important;justify-content:center!important;padding:20px!important;background:radial-gradient(ellipse at 50% 40%,rgba(139,0,0,0.55) 0%,rgba(60,0,0,0.9) 45%,rgba(10,0,0,0.97) 100%)!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;margin:0!important;box-sizing:border-box!important;font-family:"Poppins","Inter",system-ui,-apple-system,sans-serif!important;}'
+      + '#akHolidayOverlay.ak-show{display:flex!important;animation:akOverlayIn 0.5s ease-out both!important;}'
+      + '@keyframes akOverlayIn{0%{opacity:0;}100%{opacity:1;}}'
+      + '.ak-pop{position:relative!important;z-index:2!important;width:100%!important;max-width:440px!important;background:linear-gradient(160deg,#a51818 0%,#7a0f0f 40%,#4a0808 100%)!important;border:1.5px solid #ffd000!important;border-radius:22px!important;box-shadow:0 0 0 1px rgba(255,208,0,0.15) inset,0 20px 60px rgba(0,0,0,0.8),0 0 80px rgba(255,60,60,0.35),0 0 150px rgba(255,208,0,0.15)!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;margin:0!important;animation:akPopIn 0.7s cubic-bezier(0.34,1.4,0.64,1) both!important;}'
+      + '@keyframes akPopIn{0%{transform:scale(0.7) translateY(40px);opacity:0;}100%{transform:scale(1) translateY(0);opacity:1;}}'
+      + '.ak-pop::before{content:""!important;position:absolute!important;top:0!important;left:0!important;right:0!important;height:3px!important;background:linear-gradient(90deg,transparent,#ffd000 20%,#fff5b0 50%,#ffd000 80%,transparent)!important;background-size:200% auto!important;animation:akTopShine 3s linear infinite!important;pointer-events:none!important;z-index:5!important;}'
+      + '@keyframes akTopShine{0%{background-position:0% center;}100%{background-position:200% center;}}'
+      + '.ak-close-btn{position:absolute!important;top:12px!important;right:12px!important;z-index:10!important;width:30px!important;height:30px!important;border:none!important;border-radius:50%!important;background:rgba(0,0,0,0.35)!important;color:#fff!important;cursor:pointer!important;font-size:0.8rem!important;display:flex!important;align-items:center!important;justify-content:center!important;transition:all 0.2s!important;backdrop-filter:blur(4px)!important;}'
+      + '.ak-close-btn:hover{background:#000!important;color:#ffd000!important;transform:scale(1.1) rotate(90deg)!important;}'
+      + '.ak-body{padding:26px 28px 24px!important;text-align:center!important;position:relative!important;}'
+      + '.ak-tree{width:90px!important;height:120px!important;margin:0 auto 6px!important;animation:akTreeFloat 3.5s ease-in-out infinite!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.5))!important;}'
+      + '@keyframes akTreeFloat{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-5px) rotate(2deg);}}'
+      + '.ak-title{font-family:"Poppins",sans-serif!important;font-size:1.85rem!important;font-weight:800!important;letter-spacing:-0.03em!important;line-height:1.05!important;color:#fff!important;margin:0 0 6px 0!important;text-shadow:0 2px 10px rgba(0,0,0,0.6)!important;animation:akTitleReveal 0.8s cubic-bezier(0.34,1.4,0.64,1) 0.2s both!important;}'
+      + '@keyframes akTitleReveal{0%{transform:scale(0.85) translateY(15px);opacity:0;}100%{transform:scale(1) translateY(0);opacity:1;}}'
+      + '.ak-title .ak-line{display:block!important;}'
+      + '.ak-title .ak-gold{background:linear-gradient(90deg,#ffd700,#fff8d0,#ffd700,#ffe97a,#ffd700)!important;background-size:200% auto!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;animation:akGoldShine 3s linear infinite!important;filter:drop-shadow(0 0 8px rgba(255,215,0,0.5))!important;}'
+      + '@keyframes akGoldShine{to{background-position:200% center;}}'
+      + '.ak-title .ak-white{color:#fff!important;text-shadow:0 0 16px rgba(255,255,255,0.4)!important;}'
+      + '.ak-title .ak-light{color:#ffe5e5!important;text-shadow:0 0 16px rgba(255,200,200,0.5)!important;}'
+      + '.ak-sub{font-family:"Inter",sans-serif!important;font-size:0.65rem!important;font-weight:700!important;letter-spacing:0.28em!important;text-transform:uppercase!important;color:#ffd000!important;margin:0 0 12px 0!important;opacity:0.95!important;animation:akFadeUp 0.7s ease-out 0.3s both!important;}'
+      + '@keyframes akFadeUp{0%{opacity:0;transform:translateY(10px);}100%{opacity:0.95;transform:translateY(0);}}'
+      + '.ak-text{font-family:"Inter",sans-serif!important;font-size:0.82rem!important;line-height:1.6!important;color:#ffd6d6!important;max-width:340px!important;margin:0 auto 14px!important;animation:akFadeUp 0.7s ease-out 0.4s both!important;}'
+      + '.ak-text strong{color:#fff!important;font-weight:700!important;}'
+      + '.ak-gifts{display:flex!important;justify-content:center!important;align-items:flex-end!important;gap:8px!important;margin:0 0 16px!important;animation:akFadeUp 0.7s ease-out 0.5s both!important;}'
+      + '.ak-gift{width:48px!important;height:48px!important;animation:akGiftFloat 2.5s ease-in-out infinite!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.5))!important;}'
+      + '.ak-gift:nth-child(1){animation-delay:0s;width:42px!important;height:42px!important;}'
+      + '.ak-gift:nth-child(2){animation-delay:0.3s;}'
+      + '.ak-gift:nth-child(3){animation-delay:0.6s;width:45px!important;height:45px!important;}'
+      + '@keyframes akGiftFloat{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}'
+      + '.ak-countdown{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin-bottom:16px!important;padding:9px 14px!important;background:rgba(0,0,0,0.25)!important;border:1px solid rgba(255,208,0,0.35)!important;border-radius:10px!important;font-family:"Inter",sans-serif!important;animation:akFadeUp 0.7s ease-out 0.6s both!important;}'
+      + '.ak-countdown-label{font-size:0.58rem!important;font-weight:700!important;letter-spacing:0.18em!important;text-transform:uppercase!important;color:#ffd000!important;}'
+      + '.ak-countdown-value{font-family:"Consolas","Courier New",monospace!important;font-size:1.05rem!important;font-weight:800!important;color:#fff!important;letter-spacing:0.04em!important;text-shadow:0 0 10px rgba(255,215,0,0.6)!important;}'
+      + '.ak-countdown-value .ak-unit{font-size:0.55rem!important;color:#ffd000!important;font-weight:600!important;margin-left:2px!important;text-shadow:none!important;}'
+      + '.ak-cta{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:12px 30px!important;border:none!important;border-radius:999px!important;background:linear-gradient(135deg,#ffd000 0%,#f5a623 100%)!important;color:#000!important;font-family:"Poppins",sans-serif!important;font-weight:800!important;font-size:0.82rem!important;cursor:pointer!important;box-shadow:0 6px 20px -4px rgba(255,208,0,0.6),0 0 0 2px rgba(255,208,0,0.3) inset!important;animation:akCtaPulse 2s ease-in-out infinite,akFadeUp 0.7s ease-out 0.7s both!important;position:relative!important;overflow:hidden!important;transition:transform 0.2s ease!important;}'
+      + '@keyframes akCtaPulse{0%,100%{box-shadow:0 6px 20px -4px rgba(255,208,0,0.6),0 0 0 2px rgba(255,208,0,0.3) inset;}50%{box-shadow:0 10px 26px -4px rgba(255,208,0,0.9),0 0 0 3px rgba(255,208,0,0.2) inset;}}'
+      + '.ak-cta::after{content:""!important;position:absolute!important;top:0!important;left:-100%!important;width:100%!important;height:100%!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent)!important;animation:akBtnShine 2.5s ease-in-out infinite!important;}'
+      + '@keyframes akBtnShine{0%{left:-100%;}60%{left:100%;}100%{left:100%;}}'
+      + '.ak-cta:hover{transform:translateY(-2px) scale(1.03)!important;}'
+      + '.ak-snow{position:absolute!important;top:-20px!important;pointer-events:none!important;z-index:1!important;animation:akFall linear infinite!important;}'
+      + '@keyframes akFall{0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0;}10%{opacity:1;}90%{opacity:1;}100%{transform:translateY(105vh) translateX(40px) rotate(360deg);opacity:0;}}'
+      + '.ak-sparkle{position:absolute!important;pointer-events:none!important;z-index:1!important;color:#ffd700!important;animation:akSparkle 2s ease-in-out infinite!important;filter:drop-shadow(0 0 8px rgba(255,215,0,0.9))!important;}'
+      + '@keyframes akSparkle{0%,100%{opacity:0;transform:scale(0.3) rotate(0deg);}50%{opacity:1;transform:scale(1.3) rotate(180deg);}}'
+      + '.ak-confetti{position:absolute!important;top:-10px!important;width:6px!important;height:10px!important;pointer-events:none!important;z-index:3!important;animation:akConfettiFall linear forwards!important;border-radius:2px!important;}'
+      + '@keyframes akConfettiFall{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1;}100%{transform:translateY(110vh) rotate(720deg) scale(0.5);opacity:0;}}'
+      + '@media (max-width:560px){#akHolidayOverlay{padding:14px!important;}.ak-pop{max-width:100%!important;}.ak-body{padding:22px 20px 20px!important;}.ak-title{font-size:1.5rem!important;}.ak-text{font-size:0.78rem!important;}.ak-cta{width:100%!important;justify-content:center!important;}.ak-tree{width:75px!important;height:100px!important;}.ak-gift{width:40px!important;height:40px!important;}.ak-countdown{flex-direction:column!important;gap:3px!important;}.ak-countdown-value{font-size:0.95rem!important;}}';
     document.head.appendChild(css);
-    console.log('[AK] ✓ CSS injetado');
+    console.log('[AK] CSS injetado');
   }
 
-  // ============ HTML ============
+  /* ===== HTML ===== */
   function injectHTML() {
     if (document.getElementById('akHolidayOverlay')) return;
     var div = document.createElement('div');
@@ -3316,86 +3161,81 @@ console.log('💡 Dica: para abrir o painel admin, feche o popup de imagem prime
     div.setAttribute('role', 'dialog');
     div.setAttribute('aria-modal', 'true');
     div.innerHTML =
-      '<div class="ak-holiday-window" role="document">' +
-        '<div class="ak-holiday-titlebar">' +
-          '<div class="ak-app">' +
-            '<span class="ak-dot"></span>' +
-            '<strong>aplikado</strong>.boas-festas' +
-          '</div>' +
-          '<div class="ak-winctl">' +
-            '<button type="button" title="Minimizar">—</button>' +
-            '<button type="button" title="Maximizar">▢</button>' +
-            '<button type="button" class="ak-close" id="akHolidayClose" title="Fechar">✕</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="ak-holiday-body">' +
-          '<div class="ak-holiday-badge">' +
-            '<span class="ak-pulse"></span>' +
-            'Aviso do Sistema · 2026' +
-          '</div>' +
-          '<div class="ak-holiday-icon">🎄</div>' +
-          '<h2 class="ak-holiday-title">' +
-            'Feliz Natal e <span class="ak-gold">Próspero Ano Novo</span>' +
-          '</h2>' +
-          '<p class="ak-holiday-text">' +
-            'Que esta temporada traga <strong>paz, saúde e renovação</strong> para você e sua família. ' +
-            'Em 2027, seguimos juntos construindo <strong>soluções inteligentes</strong> para o seu negócio.' +
-          '</p>' +
-          '<div class="ak-countdown">' +
-            '<span class="ak-countdown-label">Faltam para 2027</span>' +
-            '<span class="ak-countdown-value" id="akCountdown">—</span>' +
-          '</div>' +
-          '<div class="ak-holiday-sign">' +
-            '<span>Equipe ApliKado</span>' +
-            '<span class="ak-sep"></span>' +
-            '<span>Dezembro · 2026</span>' +
-          '</div>' +
-          '<button type="button" class="ak-holiday-cta" id="akHolidayOk">' +
-            'Continuar para o sistema' +
-          '</button>' +
-        '</div>' +
-        '<div class="ak-holiday-status">' +
-          '<span>status: <span class="ak-ok">● online</span></span>' +
-          '<span>v2026.12 <span class="ak-sep">|</span> ApliKado</span>' +
-        '</div>' +
-      '</div>';
+      '<div class="ak-pop" role="document">'
+      + '<button type="button" class="ak-close-btn" id="akHolidayClose" title="Fechar" aria-label="Fechar">✕</button>'
+      + '<div class="ak-body">'
+      + '<div class="ak-tree">' + getTreeSVG() + '</div>'
+      + '<h2 class="ak-title">'
+      + '<span class="ak-line"><span class="ak-white">Feliz</span> <span class="ak-gold">Natal</span></span>'
+      + '<span class="ak-line"><span class="ak-light">e</span> <span class="ak-gold">Próspero</span> <span class="ak-white">Ano Novo</span></span>'
+      + '</h2>'
+      + '<div class="ak-sub">ApliKado · Dezembro 2026</div>'
+      + '<p class="ak-text">Que esta temporada traga <strong>paz, saúde e renovação</strong> para você e sua família. Em 2027, seguimos juntos construindo <strong>soluções inteligentes</strong>.</p>'
+      + '<div class="ak-gifts">'
+      + '<div class="ak-gift">' + getGiftSVG('#c1121f', '#8b0000', 'a') + '</div>'
+      + '<div class="ak-gift">' + getGiftSVG('#2d8659', '#1a5c3a', 'b') + '</div>'
+      + '<div class="ak-gift">' + getGiftSVG('#c9a227', '#8b6914', 'c') + '</div>'
+      + '</div>'
+      + '<div class="ak-countdown">'
+      + '<span class="ak-countdown-label">Faltam para 2027</span>'
+      + '<span class="ak-countdown-value" id="akCountdown">—</span>'
+      + '</div>'
+      + '<button type="button" class="ak-cta" id="akHolidayOk">Continuar para o sistema</button>'
+      + '</div>'
+      + '</div>';
     document.body.appendChild(div);
-    console.log('[AK] ✓ HTML injetado');
+    console.log('[AK] HTML injetado');
   }
 
-  // ============ EFEITOS ============
+  /* ===== EFEITOS ===== */
   function createSnow(ov) {
     var chars = ['❄', '❅', '❆', '✻'];
-    for (var i = 0; i < 35; i++) {
+    for (var i = 0; i < 40; i++) {
       var s = document.createElement('span');
       s.className = 'ak-snow';
       s.textContent = chars[Math.floor(Math.random() * chars.length)];
       s.style.cssText = 'left:' + (Math.random() * 100) + 'vw;'
-        + 'font-size:' + (8 + Math.random() * 16) + 'px;'
-        + 'animation-duration:' + (7 + Math.random() * 12) + 's;'
-        + 'animation-delay:' + (Math.random() * 10) + 's;'
-        + 'opacity:' + (0.15 + Math.random() * 0.4).toFixed(2) + ';';
+        + 'font-size:' + (6 + Math.random() * 14) + 'px;'
+        + 'color:#fff;'
+        + 'text-shadow:0 0 6px rgba(255,255,255,0.7);'
+        + 'animation-duration:' + (7 + Math.random() * 11) + 's;'
+        + 'animation-delay:' + (Math.random() * 12) + 's;'
+        + 'opacity:' + (0.2 + Math.random() * 0.5).toFixed(2) + ';';
       ov.appendChild(s);
     }
   }
+  function createSparkles(ov) {
+    var icons = ['✦', '✧', '★', '✩'];
+    for (var i = 0; i < 14; i++) {
+      var sp = document.createElement('span');
+      sp.className = 'ak-sparkle';
+      sp.textContent = icons[Math.floor(Math.random() * icons.length)];
+      sp.style.cssText = 'left:' + (5 + Math.random() * 90) + 'vw;'
+        + 'top:' + (5 + Math.random() * 85) + 'vh;'
+        + 'font-size:' + (8 + Math.random() * 16) + 'px;'
+        + 'animation-delay:' + (Math.random() * 3) + 's;'
+        + 'animation-duration:' + (1.5 + Math.random() * 2) + 's;';
+      ov.appendChild(sp);
+    }
+  }
   function createConfetti(ov) {
-    var colors = ['#ffd000', '#ffe97a', '#f5a623', '#10b981', '#ef4444', '#ffffff'];
-    for (var i = 0; i < 70; i++) {
+    var colors = ['#ffd000', '#ffe97a', '#f5a623', '#c1121f', '#ef4444', '#2d8659', '#4ade80', '#ffffff', '#c9a227'];
+    for (var i = 0; i < 60; i++) {
       var c = document.createElement('span');
       c.className = 'ak-confetti';
       c.style.cssText = 'left:' + (Math.random() * 100) + 'vw;'
         + 'background:' + colors[Math.floor(Math.random() * colors.length)] + ';'
-        + 'animation-duration:' + (3 + Math.random() * 4) + 's;'
-        + 'animation-delay:' + (Math.random() * 2) + 's;'
-        + 'width:' + (5 + Math.random() * 6) + 'px;'
-        + 'height:' + (10 + Math.random() * 8) + 'px;'
+        + 'animation-duration:' + (3 + Math.random() * 5) + 's;'
+        + 'animation-delay:' + (Math.random() * 2.5) + 's;'
+        + 'width:' + (4 + Math.random() * 6) + 'px;'
+        + 'height:' + (8 + Math.random() * 8) + 'px;'
         + 'border-radius:' + (Math.random() > 0.5 ? '50%' : '2px') + ';'
         + 'opacity:' + (0.6 + Math.random() * 0.4).toFixed(2) + ';';
       ov.appendChild(c);
     }
   }
 
-  // ============ CONTAGEM ============
+  /* ===== CONTAGEM ===== */
   var cdTimer = null;
   function startCountdown() {
     var el = document.getElementById('akCountdown');
@@ -3407,34 +3247,28 @@ console.log('💡 Dica: para abrir o painel admin, feche o popup de imagem prime
       var h = Math.floor(diff / 3600000);  diff -= h * 3600000;
       var m = Math.floor(diff / 60000);    diff -= m * 60000;
       var s = Math.floor(diff / 1000);
-      el.innerHTML =
-        String(d).padStart(2,'0') + '<span class="ak-unit">d</span> ' +
-        String(h).padStart(2,'0') + '<span class="ak-unit">h</span> ' +
-        String(m).padStart(2,'0') + '<span class="ak-unit">m</span> ' +
-        String(s).padStart(2,'0') + '<span class="ak-unit">s</span>';
+      el.innerHTML = String(d).padStart(2,'0') + '<span class="ak-unit">d</span> '
+        + String(h).padStart(2,'0') + '<span class="ak-unit">h</span> '
+        + String(m).padStart(2,'0') + '<span class="ak-unit">m</span> '
+        + String(s).padStart(2,'0') + '<span class="ak-unit">s</span>';
     }
     tick();
     cdTimer = setInterval(tick, 1000);
   }
 
-  // ============ ABRIR ============
+  /* ===== ABRIR ===== */
   function openHoliday() {
     console.log('[AK] >> openHoliday()');
     injectCSS();
     injectHTML();
 
     var ov = document.getElementById('akHolidayOverlay');
-    if (!ov) { console.error('[AK] ✗ Overlay não existe!'); return; }
+    if (!ov) { console.error('[AK] Overlay não existe'); return; }
 
-    // Move para o final do body
-    if (ov.parentElement !== document.body) {
-      document.body.appendChild(ov);
-    }
+    if (ov.parentElement !== document.body) document.body.appendChild(ov);
 
-    // Força visibilidade via inline
-    ov.style.cssText = 'position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(0,0,0,0.96)!important;visibility:visible!important;opacity:1!important;margin:0!important;box-sizing:border-box!important;';
+    ov.style.cssText = 'position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px!important;background:rgba(60,0,0,0.85)!important;visibility:visible!important;opacity:1!important;margin:0!important;box-sizing:border-box!important;';
 
-    // Remove transforms dos ancestrais
     document.documentElement.style.setProperty('transform', 'none', 'important');
     document.documentElement.style.setProperty('filter', 'none', 'important');
     document.documentElement.style.setProperty('perspective', 'none', 'important');
@@ -3444,43 +3278,34 @@ console.log('💡 Dica: para abrir o painel admin, feche o popup de imagem prime
     document.body.style.setProperty('perspective', 'none', 'important');
     document.body.style.setProperty('contain', 'none', 'important');
 
-    // Scroll para o topo
     window.scrollTo(0, 0);
-
-    // Trava scroll
     document.documentElement.style.setProperty('overflow', 'hidden', 'important');
     document.body.style.setProperty('overflow', 'hidden', 'important');
 
-    // Efeitos
     createSnow(ov);
+    createSparkles(ov);
     createConfetti(ov);
     startCountdown();
 
-    // Botão CTA
     var cta = document.getElementById('akHolidayOk');
     if (cta && !cta._akBound) {
       cta._akBound = true;
       cta.addEventListener('click', function () { createConfetti(ov); });
     }
 
-    // Foco no CTA
-    setTimeout(function () { var b = document.getElementById('akHolidayOk'); if (b) b.focus(); }, 250);
-
-    // 🔧 FORÇA FOCO DA JANELA (resolve document.hasFocus() === false)
+    setTimeout(function () { var b = document.getElementById('akHolidayOk'); if (b) b.focus(); }, 300);
     try { window.focus(); } catch (e) {}
     setTimeout(function () { try { window.focus(); } catch (e) {} }, 100);
     setTimeout(function () { try { window.focus(); } catch (e) {} }, 300);
 
-    // ESC
     var esc = function (e) { if (e.key === 'Escape') { e.preventDefault(); closeHoliday(); } };
     document.addEventListener('keydown', esc);
     ov._esc = esc;
 
-    // MutationObserver
     if (ov._observer) ov._observer.disconnect();
     ov._observer = new MutationObserver(function () {
       if (ov.style.display === 'none' || ov.style.visibility === 'hidden' || ov.style.opacity === '0') {
-        console.warn('[AK] ⚠ Tentativa de esconder detectada. Restaurando...');
+        console.warn('[AK] Restaurando overlay...');
         ov.style.setProperty('display', 'flex', 'important');
         ov.style.setProperty('visibility', 'visible', 'important');
         ov.style.setProperty('opacity', '1', 'important');
@@ -3488,10 +3313,10 @@ console.log('💡 Dica: para abrir o painel admin, feche o popup de imagem prime
     });
     ov._observer.observe(ov, { attributes: true, attributeFilter: ['style', 'class'] });
 
-    console.log('[AK] ✓ Overlay aberto');
+    console.log('[AK] Overlay aberto');
   }
 
-  // ============ FECHAR ============
+  /* ===== FECHAR ===== */
   function closeHoliday() {
     console.log('[AK] << closeHoliday()');
     var ov = document.getElementById('akHolidayOverlay');
@@ -3501,34 +3326,22 @@ console.log('💡 Dica: para abrir o painel admin, feche o popup de imagem prime
     ov.style.setProperty('display', 'none', 'important');
     document.documentElement.style.removeProperty('overflow');
     document.body.style.removeProperty('overflow');
-    ov.querySelectorAll('.ak-snow,.ak-confetti').forEach(function (n) { n.remove(); });
+    ov.querySelectorAll('.ak-snow,.ak-sparkle,.ak-confetti').forEach(function (n) { n.remove(); });
     if (ov._esc) { document.removeEventListener('keydown', ov._esc); ov._esc = null; }
     if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
   }
 
-  // ============ INIT ============
+  /* ===== INIT ===== */
   function initHoliday() {
     console.log('[AK] === initHoliday() ===');
-    console.log('[AK] Data atual:', new Date().toString());
-    console.log('[AK] Período:', AK.start.toString(), '→', AK.end.toString());
-    console.log('[AK] inPeriod:', inPeriod());
-    console.log('[AK] wasSeen:', wasSeen());
-    console.log('[AK] isMobile:', isMobile());
-    console.log('[AK] TEST_FORCE:', AK.TEST_FORCE);
-
-    if (AK.TEST_FORCE) {
-      console.log('[AK] ⚙️ TEST_FORCE=true → abrindo agora');
-      openHoliday();
-      return;
-    }
-    if (!inPeriod()) { console.log('[AK] ✗ Fora do período natalino'); return; }
-    if (wasSeen())   { console.log('[AK] ✗ Já visto hoje'); return; }
-    if (isMobile())  { console.log('[AK] ✗ Mobile — suprimido'); return; }
-    console.log('[AK] ✓ Abrindo em', AK.delay, 'ms...');
+    if (AK.TEST_FORCE) { console.log('[AK] TEST_FORCE → abrindo agora'); openHoliday(); return; }
+    if (!inPeriod()) { console.log('[AK] Fora do período'); return; }
+    if (wasSeen())   { console.log('[AK] Já visto hoje'); return; }
+    if (isMobile())  { console.log('[AK] Mobile — suprimido'); return; }
     setTimeout(openHoliday, AK.delay);
   }
 
-  // ============ BOOT ============
+  /* ===== BOOT ===== */
   function boot() {
     console.log('[AK] === BOOT ===');
     injectCSS();
@@ -3554,17 +3367,17 @@ console.log('💡 Dica: para abrir o painel admin, feche o popup de imagem prime
     boot();
   }
 
-  // ============ API GLOBAL ============
   window.ApliKadoHoliday = {
     open: openHoliday,
     close: closeHoliday,
-    reset: function () { try { localStorage.removeItem(AK.key); } catch (e) {} console.log('[AK] Flag resetada'); },
+    reset: function () { try { localStorage.removeItem(AK.key); } catch (e) {} },
     force: function () { AK.TEST_FORCE = true; openHoliday(); },
     config: AK
   };
 
-  console.log('%c[AK] Pronto! Digite window.ApliKadoHoliday.force() para abrir AGORA', 'color:#10b981;font-weight:bold;');
+  console.log('%c[AK] Pronto!', 'color:#10b981;font-weight:bold;');
 })();
+</script>
 </script>
 </body>
 </html>
