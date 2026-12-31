@@ -8,48 +8,27 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* =========================================================
-     DESIGN TOKENS — PROFESSIONAL / CLEAN
-     ========================================================= */
   :root{
-    /* superfícies */
     --bg-1:#F3F5F4;--bg-2:#FFFFFF;--bg-3:#F8FAF9;
     --panel:#FFFFFF;--panel-2:#F6F8F7;--panel-3:#EDF1EF;
     --line:#E3E8E5;--line-2:#CBD4CF;
     --line-soft:#EEF2F0;
-
-    /* texto */
-    --ink:#0E1626;--ink-2:#334155;--ink-3:#6B7A8C;
-    --ink-4:#94A3B8;
+    --ink:#0E1626;--ink-2:#334155;--ink-3:#6B7A8C;--ink-4:#94A3B8;
     --brand:#0B1220;
-
-    /* acento principal — laranja queimado */
     --accent:#E8590C;--accent-2:#C2410C;--accent-soft:#FFF4EC;--accent-line:#FCD9BF;
-
-    /* âmbar da marca */
     --amber:#F5B301;--amber-2:#92400E;--amber-soft:#FEF8E3;--amber-line:#F7D774;
-
-    /* apoio */
     --blue:#2563EB;--blue-2:#1E40AF;--blue-soft:#EEF3FF;--blue-line:#C7D7FE;
     --red:#DC2626;--red-2:#991B1B;--red-soft:#FEF0F0;--red-line:#FBC5C5;
     --violet:#7C3AED;--violet-soft:#F2EDFE;--violet-line:#D6C9FD;
-
-    /* grade */
-    --grid:#EBF0ED;--zebra:#FBFCFC;
-    --rownum:#F4F6F5;
-
-    /* forma */
+    --grid:#EBF0ED;--zebra:#FBFCFC;--rownum:#F4F6F5;
     --radius:12px;--radius-sm:8px;--radius-xs:6px;
     --shadow-xs:0 1px 2px rgba(14,22,38,.04);
     --shadow-sm:0 1px 3px rgba(14,22,38,.06),0 1px 2px rgba(14,22,38,.04);
     --shadow-md:0 6px 18px rgba(14,22,38,.08),0 2px 4px rgba(14,22,38,.04);
     --shadow-lg:0 24px 56px rgba(14,22,38,.16),0 6px 16px rgba(14,22,38,.06);
     --shadow-xl:0 32px 80px rgba(14,22,38,.22);
-
-    /* espaçamento */
     --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;
   }
-
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{
@@ -69,9 +48,6 @@
   body.expanded #debugBox{display:none}
   body.hide-kpi .kpi-bar{display:none!important}
 
-  /* =========================================================
-     TOPBAR — limpa, grafite sólido
-     ========================================================= */
   .topbar{
     display:flex;align-items:center;gap:14px;padding:0 var(--sp-5);height:58px;
     background:var(--brand);color:#fff;flex-shrink:0;position:relative;
@@ -105,6 +81,10 @@
   .chip.clickable:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
   .chip.avatar{background:rgba(255,255,255,.08);padding:0;width:34px;height:34px;border-radius:50%;justify-content:center;border:1px solid rgba(255,255,255,.12)}
   .chip.avatar svg{width:18px;height:18px;color:rgba(255,255,255,.8)}
+  .chip.acomp{background:var(--accent);border-color:var(--accent-2);color:#fff;cursor:pointer;transition:all .16s}
+  .chip.acomp .dot{background:#fff}
+  .chip.acomp:hover{background:var(--accent-2)}
+  .chip.acomp b{font-weight:800}
 
   .btn-back{
     display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:18px;
@@ -125,9 +105,6 @@
   #debugBox .err{color:#F87171}
   #debugBox .warn{color:#FBBF24}
 
-  /* =========================================================
-     STATUSLINE
-     ========================================================= */
   .statusline{
     display:flex;align-items:center;gap:10px;padding:0 var(--sp-5);height:34px;
     background:var(--bg-3);border-bottom:1px solid var(--line);
@@ -144,36 +121,41 @@
   .banner{background:var(--red-soft);color:var(--red-2);border-bottom:1px solid var(--red-line);padding:9px var(--sp-5);font-size:12px;font-weight:600;flex-shrink:0;}
 
   /* =========================================================
-     FILTROS
+     FILTROS — UMA ÚNICA LINHA
      ========================================================= */
   .filters-bar{
-    display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-5);
-    border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap;background:#fff;
+    display:flex;align-items:center;gap:8px;padding:10px var(--sp-5);
+    border-bottom:1px solid var(--line);flex-shrink:0;
+    flex-wrap:nowrap;overflow-x:auto;background:#fff;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
   }
+  .filters-bar::-webkit-scrollbar{height:6px}
+  .filters-bar::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+
   .filters-bar .search{
-    flex:1;min-width:220px;max-width:360px;padding:8px 12px 8px 34px;
+    flex:0 0 240px;min-width:180px;padding:8px 12px 8px 32px;
     border:1px solid var(--line-2);border-radius:var(--radius-sm);
     background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' fill='none' stroke='%236B7A8C' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 10px center;
     color:var(--ink);font-size:12.5px;font-family:inherit;transition:all .14s;
   }
   .filters-bar .search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   .filters-bar select{
-    padding:8px 26px 8px 10px;border:1px solid var(--line-2);border-radius:var(--radius-sm);
+    flex:0 0 auto;padding:8px 26px 8px 10px;border:1px solid var(--line-2);border-radius:var(--radius-sm);
     background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236B7A8C' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center;
     color:var(--ink);font-size:12px;font-family:inherit;cursor:pointer;
-    appearance:none;-webkit-appearance:none;font-weight:600;transition:all .14s;
+    appearance:none;-webkit-appearance:none;font-weight:600;transition:all .14s;white-space:nowrap;
   }
   .filters-bar select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  .filters-bar .f-param{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);font-weight:600;}
+  .filters-bar .f-param{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-2);font-weight:600;white-space:nowrap;flex:0 0 auto;}
   .filters-bar .f-param input{
-    width:56px;padding:8px;border:1px solid var(--line-2);border-radius:var(--radius-sm);
+    width:52px;padding:8px 6px;border:1px solid var(--line-2);border-radius:var(--radius-sm);
     background:#fff;color:var(--ink);font-size:12px;text-align:center;
     font-family:'JetBrains Mono',monospace;font-weight:700;transition:all .14s;
   }
   .filters-bar .f-param input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 
   .filters-bar .btn{
-    padding:8px 14px;border-radius:var(--radius-sm);border:1px solid var(--line-2);
+    flex:0 0 auto;padding:8px 13px;border-radius:var(--radius-sm);border:1px solid var(--line-2);
     background:#fff;color:var(--ink);font-size:12px;font-weight:700;
     cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;
     transition:all .14s;white-space:nowrap;
@@ -186,13 +168,30 @@
   .filters-bar .btn-import{background:var(--amber-soft);border-color:var(--amber-line);color:#7C2D12}
   .filters-bar .btn-import:hover{background:#FCEFC7}
   .filters-bar .btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .filters-bar .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+  .filters-bar .sep{width:1px;height:22px;background:var(--line);margin:0 2px;flex:0 0 auto;}
 
-  /* =========================================================
-     TABELA — shell
-     ========================================================= */
+  .filters-bar .btn-acomp{
+    background:#fff;border:1px solid var(--line-2);color:var(--ink-2);
+    position:relative;padding-right:30px;
+  }
+  .filters-bar .btn-acomp .acomp-count{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    background:var(--accent-soft);color:var(--accent-2);border:1px solid var(--accent-line);
+    font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;
+    font-variant-numeric:tabular-nums;line-height:1.4;
+  }
+  .filters-bar .btn-acomp:hover{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-2)}
+  .filters-bar .btn-acomp.active{background:var(--accent);border-color:var(--accent-2);color:#fff;}
+  .filters-bar .btn-acomp.active .acomp-count{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.3);}
+  .filters-bar .btn-acomp.active:hover{background:var(--accent-2)}
+
+  .filters-bar .btn-acomp-view{
+    background:#fff;border:1px solid var(--line-2);color:var(--ink-2);
+    padding:8px 12px;
+  }
+  .filters-bar .btn-acomp-view:hover{background:var(--blue-soft);border-color:var(--blue-line);color:var(--blue-2)}
+
   .table-shell{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-2)}
-
   .table-head{
     display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-5);
     border-bottom:1px solid var(--line);flex-shrink:0;background:#fff;
@@ -220,9 +219,6 @@
   }
   .table-head .tb-btn:hover{background:var(--panel-2);border-color:var(--line-2)}
 
-  /* =========================================================
-     FORMULA BAR
-     ========================================================= */
   .formula-bar{
     display:flex;align-items:center;gap:0;padding:0;background:#FFFDF6;
     border-bottom:1px solid var(--amber-line);flex-shrink:0;min-height:34px;
@@ -249,9 +245,6 @@
 
   .table-scroll{flex:1;overflow:auto;position:relative;background:#fff;-webkit-overflow-scrolling:touch}
 
-  /* =========================================================
-     TABELA PRINCIPAL
-     ========================================================= */
   table.tbl{
     width:100%;border-collapse:separate;border-spacing:0;
     font-size:12px;table-layout:auto;font-family:'Inter',sans-serif;
@@ -281,7 +274,6 @@
     border-right:1px solid var(--line-soft);
   }
   table.tbl th.rownum-col .th-label{text-align:center;color:var(--ink-3);font-weight:800}
-
   table.tbl th.select-col{
     width:44px;min-width:44px;background:var(--rownum);
     border-right:1px solid var(--line-soft);
@@ -365,9 +357,6 @@
   }
   .btn-expand:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
 
-  /* =========================================================
-     KPI BAR
-     ========================================================= */
   .kpi-bar{
     display:flex;margin:0;border-top:1px solid var(--line);
     background:#fff;flex-shrink:0;
@@ -388,9 +377,6 @@
   .kpi-value.ok{color:var(--accent-2)}.kpi-value.bad{color:var(--red-2)}
   .kpi-sub{font-size:10px;color:var(--ink-3);margin-top:2px;font-weight:500}
 
-  /* =========================================================
-     SHEET TABS
-     ========================================================= */
   .sheet-tabs{
     display:flex;align-items:center;gap:0;padding:0 var(--sp-5);height:36px;
     background:var(--bg-3);border-top:1px solid var(--line);flex-shrink:0;
@@ -404,9 +390,6 @@
   .sheet-tabs .spacer{flex:1}
   .sheet-tabs .zoom{font-size:10.5px;color:var(--ink-3);font-weight:600}
 
-  /* =========================================================
-     OVERLAY / MODAIS — limpos e profissionais
-     ========================================================= */
   .overlay{
     position:fixed;inset:0;z-index:1000;background:rgba(11,18,32,.5);
     display:flex;align-items:center;justify-content:center;padding:20px;
@@ -421,7 +404,6 @@
     overflow:hidden;box-shadow:var(--shadow-xl);animation:slideUp .2s ease;
   }
 
-  /* Cabeçalho do modal de seleção */
   .mass-head{
     display:flex;align-items:center;gap:12px;padding:14px 20px;flex-wrap:wrap;
     background:#fff;border-bottom:1px solid var(--line);position:relative;
@@ -466,14 +448,10 @@
 
   .mass-table-wrap{flex:1;overflow:auto;background:#fff;position:relative;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;overscroll-behavior-x:contain}
 
-  /* =========================================================
-     TABELA DE SELEÇÃO (mass-tbl)
-     ========================================================= */
   table.mass-tbl{
     border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;
     font-family:'Inter',sans-serif;font-size:12px;
-    --col-prod-w:210px;
-    --col-carac-w:140px;
+    --col-prod-w:210px;--col-carac-w:140px;
   }
   table.mass-tbl thead th{
     position:sticky;top:0;z-index:7;padding:9px 8px;text-align:center;
@@ -582,9 +560,6 @@
   .mass-foot .f-btn.save:hover{background:var(--accent-2)}
   .mass-foot .f-btn.save:disabled{opacity:.45;cursor:not-allowed}
 
-  /* =========================================================
-     MODAIS GENÉRICOS
-     ========================================================= */
   .modal-head{
     display:flex;justify-content:space-between;align-items:flex-start;padding:16px 22px;
     border-bottom:1px solid var(--line);gap:12px;background:#fff;position:relative;
@@ -696,14 +671,89 @@
   }
 
   /* =========================================================
-     RESPONSIVIDADE
+     PAINEL DE CONTAGENS — TABELA HORIZONTAL COM DATAS
      ========================================================= */
+  .acomp-toolbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:12px 16px;background:var(--panel-2);border:1px solid var(--line);
+    border-radius:var(--radius-sm);margin-bottom:14px;
+  }
+  .acomp-toolbar .at-item{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-3);font-weight:600;}
+  .acomp-toolbar .at-item b{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent-2);font-weight:800;}
+  .acomp-toolbar .at-sep{width:1px;height:18px;background:var(--line);}
+  .acomp-toolbar .spacer{flex:1}
+  .acomp-toolbar .at-total{background:var(--accent);color:#fff;padding:5px 12px;border-radius:12px;font-size:11px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+
+  .acomp-tbl-wrap{
+    border:1px solid var(--line);border-radius:var(--radius-sm);overflow:auto;
+    max-height:calc(100vh - 320px);background:#fff;
+  }
+  table.acomp-tbl{
+    border-collapse:separate;border-spacing:0;width:100%;min-width:980px;
+    font-family:'Inter',sans-serif;font-size:12px;
+  }
+  table.acomp-tbl thead th{
+    position:sticky;top:0;z-index:3;padding:9px 10px;text-align:left;
+    font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-2);background:#F8FAF9;border-bottom:1px solid var(--line-2);
+    border-right:1px solid var(--line-soft);white-space:nowrap;
+  }
+  table.acomp-tbl thead th:last-child{border-right:none}
+  table.acomp-tbl thead th.right{text-align:right}
+  table.acomp-tbl thead th.center{text-align:center}
+  table.acomp-tbl tbody td{
+    padding:7px 10px;border-bottom:1px solid var(--grid);border-right:1px solid var(--grid);
+    color:var(--ink);vertical-align:middle;background:#fff;
+  }
+  table.acomp-tbl tbody td:last-child{border-right:none}
+  table.acomp-tbl tbody tr:nth-child(even) td{background:var(--zebra)}
+  table.acomp-tbl tbody tr:hover td{background:#FFF9F4}
+  table.acomp-tbl td.num-col{text-align:right;font-family:'JetBrains Mono',monospace;font-weight:600;font-variant-numeric:tabular-nums}
+  table.acomp-tbl td.center{text-align:center}
+  table.acomp-tbl tr.total-row td{
+    background:var(--accent-soft)!important;color:var(--accent-2);font-weight:800;
+    border-top:2px solid var(--accent);font-family:'JetBrains Mono',monospace;
+    position:sticky;bottom:0;z-index:2;
+  }
+
+  .acomp-prod-cell{display:flex;align-items:center;gap:7px;min-width:0}
+  .acomp-prod-cell .ap-code{
+    font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+    color:var(--blue-2);background:var(--blue-soft);padding:2px 6px;border-radius:4px;
+    border:1px solid var(--blue-line);flex-shrink:0;
+  }
+  .acomp-prod-cell .ap-desc{font-size:11.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+  .acomp-carac{
+    font-size:10px;font-weight:600;color:#7C2D12;background:var(--amber-soft);
+    border:1px solid var(--amber-line);border-radius:4px;padding:2px 6px;
+    display:inline-block;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .acomp-carac.muted{color:var(--ink-4);background:#F3F4F6;border-color:#E5E7EB}
+
+  /* Coluna de datas lançadas */
+  .acomp-dates{
+    display:flex;flex-wrap:wrap;gap:3px;max-width:320px;
+  }
+  .acomp-date-chip{
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;
+    background:var(--accent-soft);color:var(--accent-2);
+    border:1px solid var(--accent-line);padding:2px 6px;border-radius:4px;
+    white-space:nowrap;line-height:1.3;
+  }
+  .acomp-date-chip.more{background:var(--panel-2);color:var(--ink-3);border-color:var(--line);}
+
+  .empty-state{text-align:center;padding:40px 20px;color:var(--ink-3);}
+  .empty-state .ico{font-size:36px;margin-bottom:10px;opacity:.5}
+  .empty-state .ttl{font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:4px}
+  .empty-state .sub{font-size:11.5px}
+
   @media(max-width:1024px){
     .m-kpis{grid-template-columns:repeat(3,1fr)}
     .period-grid{grid-template-columns:1fr}
     .topbar{padding:0 14px;gap:10px}
     .brand{font-size:20px}
     .brand small{display:none}
+    .filters-bar .search{flex:0 0 180px;min-width:160px}
   }
   @media(max-width:768px){
     body{font-size:12px}
@@ -718,13 +768,14 @@
     .statusline{height:auto;min-height:30px;padding:6px 12px;font-size:11px;flex-wrap:wrap;gap:6px}
     .statusline .spacer{display:none}
     .statusline button{padding:3px 6px;font-size:11px}
-    .filters-bar{padding:10px 12px;gap:6px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-    .filters-bar::-webkit-scrollbar{display:none}
-    .filters-bar .search{min-width:180px;flex:0 0 180px;font-size:12px}
-    .filters-bar select{flex:0 0 auto;font-size:11.5px;padding:7px 24px 7px 9px}
-    .filters-bar .btn{flex:0 0 auto;font-size:11.5px;padding:7px 11px}
-    .filters-bar .f-param{flex:0 0 auto;font-size:11.5px}
-    .filters-bar .f-param input{width:48px;padding:6px;font-size:11.5px}
+    .filters-bar{padding:8px 12px;gap:6px}
+    .filters-bar .search{flex:0 0 160px;min-width:160px;font-size:12px}
+    .filters-bar select{font-size:11.5px;padding:7px 24px 7px 9px}
+    .filters-bar .btn{font-size:11.5px;padding:7px 10px}
+    .filters-bar .btn-acomp{padding-right:26px}
+    .filters-bar .btn-acomp .acomp-count{font-size:9.5px;padding:1px 5px;right:5px}
+    .filters-bar .f-param{font-size:11.5px}
+    .filters-bar .f-param input{width:44px;padding:6px;font-size:11.5px}
     .filters-bar .sep{display:none}
     .table-head{padding:10px 12px;gap:6px;flex-wrap:wrap}
     .table-head .title{font-size:13px}
@@ -803,10 +854,16 @@
     .btn-expand{width:26px;height:26px}
     .btn-back{order:0;padding:5px 10px 5px 8px;font-size:10.5px;gap:5px}
     .btn-back svg{width:12px;height:12px}
+    .acomp-toolbar{padding:10px 12px;gap:6px}
+    .acomp-toolbar .at-item{font-size:10px}
+    .acomp-toolbar .at-item b{font-size:11.5px}
+    .acomp-toolbar .at-sep{display:none}
+    .acomp-dates{max-width:200px}
   }
   @media(max-width:480px){
     .brand{font-size:18px}
     .topbar .chip{font-size:10px;padding:4px 9px}
+    .topbar .chip.acomp{display:none}
     table.tbl{font-size:10.5px}
     .cell-inner{padding:6px 7px;min-height:34px;font-size:10.5px}
     .cell-desc{max-width:120px}
@@ -814,7 +871,7 @@
     .kpi-item{padding:7px 10px}
     .kpi-value{font-size:13px}
     .m-kpis{grid-template-columns:1fr 1fr}
-    .filters-bar .search{flex:0 0 160px;min-width:160px}
+    .filters-bar .search{flex:0 0 140px;min-width:140px}
     .mass-head .pill:not(.total){display:none}
     .mass-head h2{font-size:13px}
     .mass-head .m-btn{font-size:10px;padding:5px 6px;min-width:58px}
@@ -854,6 +911,9 @@
       <div class="chip"><span class="dot"></span>Fatur: <b id="fatorLabel">78</b></div>
       <div class="chip amber"><span class="dot"></span>Meta: <b id="metaLabel">15</b> d</div>
       <div class="chip blue clickable" id="periodoTopo" title="Clique para alterar o período">—</div>
+      <div class="chip acomp" id="chipAcomp" title="Abrir painel de acompanhamento">
+        <span class="dot"></span>Em acompanhamento: <b id="chipAcompCount">0</b>
+      </div>
       <div class="chip avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
     </div>
 
@@ -870,14 +930,21 @@
       <input class="search" id="busca" placeholder="Buscar código, descrição ou característica..." />
       <select id="filtroCurva"><option value="Todas">Curva: todas</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
       <select id="filtroMarca"><option value="Todas">Marca: todas</option></select>
+      <button class="btn btn-acomp" id="btnAcompanhamento" title="Filtrar itens com valores lançados no período">
+        ◉ Em acompanhamento
+        <span class="acomp-count" id="acompCountBtn">0</span>
+      </button>
+      <button class="btn btn-acomp-view" id="btnAcompPainel" title="Ver contagens completas do acompanhamento">
+        Ver contagens
+      </button>
       <div class="sep"></div>
       <button class="btn btn-period" id="btnPeriodo2">Período</button>
-      <button class="btn btn-import" id="btnImportar">⬇ Importar XLS/CSV</button>
+      <button class="btn btn-import" id="btnImportar">Importar XLS/CSV</button>
       <div class="f-param">Fator <input id="fator" type="number" value="78" min="1" /></div>
       <div class="f-param">Meta <input id="metaCobertura" type="number" value="15" min="1" /></div>
       <button class="btn btn-primary" id="btnRecalcular">▶ Recalcular</button>
       <div class="sep"></div>
-      <button class="btn" id="btnTelaCheia" title="Expandir/Recolher tabela">⛶ Tela cheia</button>
+      <button class="btn" id="btnTelaCheia" title="Expandir/Recolher tabela">Tela cheia</button>
       <button class="btn active" id="btnToggleKPI" title="Mostrar barra de KPIs">KPIs</button>
     </div>
 
@@ -990,6 +1057,7 @@ function diaSemanaShort(d){
 const state = {
   produtos: [], projecao: {}, vendasDiarias: {}, fator: 78, meta: 15,
   busca: "", curva: "Todas", marca: "Todas",
+  somenteAcompanhamento: false,
   sortKey: "venda", sortDir: "desc",
   selecionados: new Set(),
   periodoIni: inicioMesISO(),
@@ -1047,6 +1115,67 @@ function calcRow(p){
   const necessidade = (Number(state.meta) || 0) * vmd - ajustado;
   const comprar = necessidade < 0 ? "Não" : Math.max(0, necessidade);
   return { vmd, v0, proj, ajustado, cobertura, necessidade, comprar };
+}
+
+function emAcompanhamento(p){
+  return Number(state.projecao[p.produto_id]?.total || 0) > 0;
+}
+
+function filtrarVisiveisBase(){
+  const out = [];
+  state.produtos.forEach(p => {
+    if(state.busca){
+      const q = state.busca.toLowerCase();
+      if(!(String(p.codigo).toLowerCase().includes(q) || String(p.descricao).toLowerCase().includes(q) || String(p.caracteristica).toLowerCase().includes(q))) return;
+    }
+    if(state.curva !== "Todas" && p.curva !== state.curva) return;
+    if(state.marca !== "Todas" && p.marca !== state.marca) return;
+    out.push(p);
+  });
+  return out;
+}
+
+function contarEmAcompanhamento(){
+  return filtrarVisiveisBase().filter(emAcompanhamento).length;
+}
+
+function coletarEstatisticasAcompanhamento(){
+  const base = filtrarVisiveisBase();
+  const itens = [];
+  base.forEach(p => {
+    const proj = state.projecao[p.produto_id];
+    if(proj && Number(proj.total) > 0) itens.push({ p, proj });
+  });
+
+  const totalItens = itens.length;
+  const totalLancado = itens.reduce((s, x) => s + Number(x.proj.total || 0), 0);
+  const diasComLancamento = new Set();
+  const porDia = DIAS.map(() => 0);
+  const porProduto = [];
+
+  itens.forEach(({ p, proj }) => {
+    const diasItem = [];      /* datas exatas em que houve lançamento */
+    let totalItem = 0;
+    DIAS.forEach((d, i) => {
+      const q = Number(proj.dias?.[i]) || 0;
+      if(q > 0){ diasComLancamento.add(d); porDia[i] += q; diasItem.push({ data: d, qtd: q }); }
+      totalItem += q;
+    });
+    porProduto.push({
+      produto: p,
+      total: totalItem,
+      dias: diasItem.length,
+      diasDetalhe: diasItem,           /* [{data, qtd}] */
+      mediaDia: diasItem.length ? totalItem / diasItem.length : 0,
+      pct: totalLancado ? totalItem / totalLancado * 100 : 0
+    });
+  });
+
+  const diasAtivos = diasComLancamento.size;
+  const totalDiasPeriodo = DIAS.length;
+  const mediaPorDia = diasAtivos > 0 ? totalLancado / diasAtivos : 0;
+
+  return { totalItens, totalLancado, diasAtivos, totalDiasPeriodo, mediaPorDia, porDia, porProduto, itens };
 }
 
 function toast(msg, type="ok"){
@@ -1163,8 +1292,156 @@ $("fbInput").addEventListener("keydown", e => {
 });
 
 /* =========================================================
-   SELEÇÃO DE ITENS (antiga "Expansão em massa")
+   PAINEL DE CONTAGENS — TABELA HORIZONTAL COM DATAS
    ========================================================= */
+function abrirPainelAcompanhamento(){
+  const st = coletarEstatisticasAcompanhamento();
+
+  if(st.totalItens === 0){
+    const modalHtml = `
+    <div class="overlay" id="modalOverlay">
+      <div class="modal" role="dialog" aria-modal="true" style="max-width:640px" aria-label="Contagens do acompanhamento">
+        <div class="modal-head">
+          <div><h2>Contagens do acompanhamento</h2><div class="m-sub">Itens com valores lançados no período</div></div>
+          <button class="close-x" id="modalClose">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="empty-state">
+            <div class="ico">📭</div>
+            <div class="ttl">Nenhum item em acompanhamento</div>
+            <div class="sub">Não há projeções lançadas no período ${fmtDate(state.periodoIni)} → ${fmtDate(state.periodoFim)} com os filtros atuais.</div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-primary" id="modalClose2">Fechar</button>
+        </div>
+      </div>
+    </div>`;
+    $("modalRoot").innerHTML = modalHtml;
+    $("modalClose").onclick = fecharModal;
+    $("modalClose2").onclick = fecharModal;
+    $("modalOverlay").addEventListener("click", e => { if(e.target.id === "modalOverlay") fecharModal(); });
+    return;
+  }
+
+  const ordenados = [...st.porProduto].sort((a,b) => b.total - a.total);
+
+  let prodRows = "";
+  ordenados.forEach((x, idx) => {
+    const p = x.produto;
+    const carac = (p.caracteristica && p.caracteristica !== "—")
+      ? `<span class="acomp-carac" title="${escapeHtml(p.caracteristica)}">${escapeHtml(p.caracteristica)}</span>`
+      : `<span class="acomp-carac muted">—</span>`;
+
+    /* Chips com as datas exatas em que houve lançamento */
+    const MAX_CHIPS = 8;
+    let datesHtml = "";
+    if(x.diasDetalhe && x.diasDetalhe.length){
+      const visiveis = x.diasDetalhe.slice(0, MAX_CHIPS);
+      datesHtml = visiveis.map(d => `<span class="acomp-date-chip" title="${fmtDate(d.data)}: ${fmt0(d.qtd)} un.">${fmtDateShort(d.data)}</span>`).join("");
+      if(x.diasDetalhe.length > MAX_CHIPS){
+        datesHtml += `<span class="acomp-date-chip more" title="Mais ${x.diasDetalhe.length - MAX_CHIPS} dia(s)">+${x.diasDetalhe.length - MAX_CHIPS}</span>`;
+      }
+    } else {
+      datesHtml = `<span class="acomp-carac muted">—</span>`;
+    }
+
+    prodRows += `<tr>
+      <td style="color:var(--ink-3);font-family:'JetBrains Mono',monospace;font-size:10.5px;text-align:center">${idx+1}</td>
+      <td>
+        <div class="acomp-prod-cell">
+          <span class="ap-code">${escapeHtml(p.codigo)}</span>
+          <span class="ap-desc" title="${escapeHtml(p.descricao)}">${escapeHtml(p.descricao)}</span>
+        </div>
+      </td>
+      <td>${carac}</td>
+      <td style="white-space:nowrap;font-size:11.5px;color:var(--ink-2)">${escapeHtml(p.marca || "—")}</td>
+      <td style="text-align:center"><span class="badge badge-${p.curva}">${p.curva}</span></td>
+      <td><div class="acomp-dates">${datesHtml}</div></td>
+      <td class="num-col">${x.dias}</td>
+      <td class="num-col">${fmt0(x.total)}</td>
+      <td class="num-col">${x.dias ? fmt(x.mediaDia,1) : '—'}</td>
+      <td class="num-col">${fmt(x.pct,1)}%</td>
+    </tr>`;
+  });
+
+  prodRows += `<tr class="total-row">
+    <td></td>
+    <td><b>TOTAL GERAL</b></td>
+    <td></td><td></td><td></td><td></td>
+    <td class="num-col">${st.diasAtivos}</td>
+    <td class="num-col">${fmt0(st.totalLancado)}</td>
+    <td class="num-col">${st.diasAtivos ? fmt(st.mediaPorDia,1) : '—'}</td>
+    <td class="num-col">100%</td>
+  </tr>`;
+
+  const modalHtml = `
+  <div class="overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:1320px" aria-label="Contagens do acompanhamento">
+      <div class="modal-head">
+        <div>
+          <h2>Contagens do acompanhamento</h2>
+          <div class="m-sub">Período: <b>${fmtDate(state.periodoIni)} → ${fmtDate(state.periodoFim)}</b> · ${DIAS.length} dias · Itens com valores lançados</div>
+        </div>
+        <button class="close-x" id="modalClose">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="acomp-toolbar">
+          <span class="at-item">Itens: <b>${st.totalItens}</b></span>
+          <span class="at-sep"></span>
+          <span class="at-item">Dias ativos: <b>${st.diasAtivos}/${st.totalDiasPeriodo}</b></span>
+          <span class="at-sep"></span>
+          <span class="at-item">Média/dia: <b>${fmt(st.mediaPorDia,1)}</b></span>
+          <span class="spacer"></span>
+          <span class="at-total">Total: ${fmt0(st.totalLancado)} un.</span>
+        </div>
+        <div class="acomp-tbl-wrap">
+          <table class="acomp-tbl">
+            <thead>
+              <tr>
+                <th style="width:44px;text-align:center">#</th>
+                <th>Produto</th>
+                <th>Característica</th>
+                <th>Marca</th>
+                <th style="text-align:center">Curva</th>
+                <th>Dias lançados</th>
+                <th class="right">Dias</th>
+                <th class="right">Total</th>
+                <th class="right">Média/dia</th>
+                <th class="right">% do total</th>
+              </tr>
+            </thead>
+            <tbody>${prodRows}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="tb-btn" id="btnAcompFiltrar">Filtrar na tabela</button>
+        <button class="btn btn-primary" id="modalClose2">Fechar</button>
+      </div>
+    </div>
+  </div>`;
+
+  $("modalRoot").innerHTML = modalHtml;
+  $("modalClose").onclick = fecharModal;
+  $("modalClose2").onclick = fecharModal;
+  $("modalOverlay").addEventListener("click", e => { if(e.target.id === "modalOverlay") fecharModal(); });
+
+  const btnFiltrar = $("btnAcompFiltrar");
+  if(btnFiltrar){
+    btnFiltrar.onclick = () => {
+      state.somenteAcompanhamento = true;
+      fecharModal();
+      renderTabela();
+      toast(`Filtro ativo: ${st.totalItens} item(ns) em acompanhamento`, "ok");
+    };
+  }
+
+  document.addEventListener("keydown", function esc(e){
+    if(e.key === "Escape"){ fecharModal(); document.removeEventListener("keydown", esc); }
+  });
+}
+
 function abrirPopupMultiProjecao(rowIdForcado){
   if(rowIdForcado){ state.selecionados.add(rowIdForcado); renderTabela(); }
   const ids = [...state.selecionados];
@@ -1494,6 +1771,19 @@ function popularFiltroMarca(){
     marcas.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
 }
 
+function atualizarContadoresAcomp(){
+  const n = contarEmAcompanhamento();
+  const btnCount = $("acompCountBtn");
+  const chipCount = $("chipAcompCount");
+  const btn = $("btnAcompanhamento");
+  const chip = $("chipAcomp");
+  if(btnCount) btnCount.textContent = n;
+  if(chipCount) chipCount.textContent = n;
+  if(btn) btn.classList.toggle("active", state.somenteAcompanhamento);
+  if(chip) chip.classList.toggle("active", state.somenteAcompanhamento);
+  if(chip) chip.style.display = (n > 0 || state.somenteAcompanhamento) ? "" : "none";
+}
+
 function renderTabela(){
   const thead = $("thead"), tbody = $("tbody");
   thead.innerHTML = "";
@@ -1524,15 +1814,7 @@ function renderTabela(){
   });
   thead.appendChild(trh);
 
-  let list = state.produtos.filter(p => {
-    if(state.busca){
-      const q = state.busca.toLowerCase();
-      if(!(String(p.codigo).toLowerCase().includes(q) || String(p.descricao).toLowerCase().includes(q) || String(p.caracteristica).toLowerCase().includes(q))) return false;
-    }
-    if(state.curva !== "Todas" && p.curva !== state.curva) return false;
-    if(state.marca !== "Todas" && p.marca !== state.marca) return false;
-    return true;
-  });
+  let list = filtrarVisiveisBase().filter(p => !state.somenteAcompanhamento || emAcompanhamento(p));
 
   list.sort((a, b) => {
     let av, bv;
@@ -1554,8 +1836,12 @@ function renderTabela(){
   tbody.innerHTML = "";
   if(!list.length){
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td colspan="${COLS.length + 1}" style="padding:60px 20px;text-align:center;color:var(--ink-3);font-size:12.5px">Nenhum produto com os filtros atuais. (Total cadastrado: ${state.produtos.length})</td>`;
+    const msg = state.somenteAcompanhamento
+      ? `Nenhum item em acompanhamento com os filtros atuais. (Itens com valores lançados no período: ${contarEmAcompanhamento()})`
+      : `Nenhum produto com os filtros atuais. (Total cadastrado: ${state.produtos.length})`;
+    tr.innerHTML = `<td colspan="${COLS.length + 1}" style="padding:60px 20px;text-align:center;color:var(--ink-3);font-size:12.5px">${msg}</td>`;
     tbody.appendChild(tr);
+    atualizarContadoresAcomp();
     return;
   }
 
@@ -1589,6 +1875,8 @@ function renderTabela(){
     });
     tbody.appendChild(tr);
   });
+
+  atualizarContadoresAcomp();
 
   if(state.celulaAtiva){
     const td = document.querySelector(`td[data-row-id="${state.celulaAtiva.rowId}"][data-col="${state.celulaAtiva.colKey}"]`);
@@ -1637,6 +1925,7 @@ function atualizarKPI(){
   $("kpiNecessidade").textContent = fmt0(somaNec);
   $("kpiEstoque").textContent = fmt0(somaEst);
   $("kpiCobertura").textContent = cntCob>0 ? fmtInt(somaCob/cntCob)+" d" : "—";
+  atualizarContadoresAcomp();
 }
 
 function abrirModalPeriodo(){
@@ -1927,6 +2216,21 @@ $("btnPeriodo2").onclick = abrirModalPeriodo;
 $("periodoTopo").onclick = abrirModalPeriodo;
 $("btnImportar").onclick = abrirModalImportar;
 $("btnRecarregar").onclick = () => carregarTudo();
+
+function toggleAcompanhamento(){
+  state.somenteAcompanhamento = !state.somenteAcompanhamento;
+  renderTabela();
+  const n = contarEmAcompanhamento();
+  if(state.somenteAcompanhamento){
+    toast(`Filtro ativo: ${n} item(ns) em acompanhamento`, "ok");
+  } else {
+    toast("Filtro removido — exibindo todos os itens", "ok");
+  }
+}
+$("btnAcompanhamento").onclick = toggleAcompanhamento;
+$("chipAcomp").onclick = abrirPainelAcompanhamento;
+$("btnAcompPainel").onclick = abrirPainelAcompanhamento;
+
 $("btnRecalcular").onclick = () => {
   state.fator = Math.max(1, Number($("fator").value)||78);
   state.meta = Math.max(1, Number($("metaCobertura").value)||15);
@@ -1946,15 +2250,7 @@ $("btnTelaCheia").onclick = () => {
   document.body.classList.toggle("expanded");
 };
 $("btnExpandirTudo").onclick = () => {
-  const visiveis = state.produtos.filter(p => {
-    if(state.busca){
-      const q = state.busca.toLowerCase();
-      if(!(String(p.codigo).toLowerCase().includes(q) || String(p.descricao).toLowerCase().includes(q) || String(p.caracteristica).toLowerCase().includes(q))) return false;
-    }
-    if(state.curva !== "Todas" && p.curva !== state.curva) return false;
-    if(state.marca !== "Todas" && p.marca !== state.marca) return false;
-    return true;
-  });
+  const visiveis = filtrarVisiveisBase().filter(p => !state.somenteAcompanhamento || emAcompanhamento(p));
   visiveis.forEach(p => state.selecionados.add(p.produto_id));
   renderTabela();
   if(state.selecionados.size > 0) abrirPopupMultiProjecao();
@@ -1965,9 +2261,6 @@ $("btnRecolherTudo").onclick = () => {
   fecharModal();
 };
 
-/* =========================================================
-   INIT — robusto
-   ========================================================= */
 async function init(){
   try{
     sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
